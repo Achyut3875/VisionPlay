@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
+  Compass,
   Crosshair,
   RefreshCw,
   Sparkles,
@@ -320,7 +321,15 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({
                 className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
               >
                 <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-                Demo Blaster Sketch
+                Demo Blaster
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDemoSampleScan(2)}
+                className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-1.5 text-xs font-medium text-indigo-300 transition hover:bg-indigo-500/20"
+              >
+                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                Demo 360° 3D
               </button>
             </div>
           </div>
@@ -472,7 +481,10 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({
               Yellow: Coin
             </span>
             <span className="inline-flex items-center gap-1 text-amber-300">
-              Gun/Blaster → Shooter
+              Gun → Shooter
+            </span>
+            <span className="inline-flex items-center gap-1 text-indigo-300">
+              Maze → 360° 3D
             </span>
           </div>
         </div>

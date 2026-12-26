@@ -7,7 +7,7 @@ const RESPONSE_SCHEMA = {
   properties: {
     gameType: {
       type: 'STRING',
-      enum: ['arcade', 'shooter'],
+      enum: ['arcade', 'shooter', 'arena360'],
     },
     spawn: {
       type: 'OBJECT',
@@ -74,7 +74,8 @@ Rules:
 - Detect a blue circle or letter 'S' as "spawn" (default to {x: 100, y: 700} if missing).
 - Detect a green star, flag, or circle as "goal" (default to {x: 900, y: 200} if missing).
 - Detect yellow circles as "coins".
-- If the drawing clearly contains a gun, blaster, cannon, or stick figure holding a weapon, set "gameType" to "shooter". Otherwise, default to "arcade".
+- If the drawing clearly contains a gun, blaster, cannon, or stick figure holding a weapon, set "gameType" to "shooter".
+- If the drawing is a top-down maze, rooms with walls from above, or labeled "360" / "3D" / "MAZE", set "gameType" to "arena360". Otherwise, default to "arcade".
 - Ensure there is always a solid floor platform near the bottom if the drawing leaves the bottom open so the player doesn't immediately fall out of bounds.
 
 Return JSON in this exact format:
@@ -190,8 +191,9 @@ export function sanitizeLevelData(raw, modePreference = 'auto') {
     : [];
 
   const rawType = raw?.gameType ?? raw?.detectedType;
-  let detectedType = rawType === 'shooter' ? 'shooter' : 'arcade';
-  if (modePreference === 'arcade' || modePreference === 'shooter') {
+  let detectedType =
+    rawType === 'shooter' ? 'shooter' : rawType === 'arena360' ? 'arena360' : 'arcade';
+  if (modePreference === 'arcade' || modePreference === 'shooter' || modePreference === 'arena360') {
     detectedType = modePreference;
   }
 
@@ -237,9 +239,11 @@ export function sanitizeLevelData(raw, modePreference = 'auto') {
     summary:
       typeof raw?.summary === 'string' && raw.summary.trim()
         ? raw.summary.trim()
-        : detectedType === 'shooter'
-          ? 'Weapon detected — launching 2D Arcade Shooter arena!'
-          : 'Sketch parsed into playable 2D Arcade Platformer!',
+        : detectedType === 'arena360'
+          ? '360° maze/arena detected — launching 360° 3D First-Person world!'
+          : detectedType === 'shooter'
+            ? 'Weapon detected — launching 2D Arcade Shooter arena!'
+            : 'Sketch parsed into playable 2D Arcade Platformer!',
   };
 }
 

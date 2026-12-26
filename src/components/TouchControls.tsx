@@ -1,11 +1,12 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, ArrowUp, Crosshair } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, RotateCcw, RotateCw } from 'lucide-react';
 import type { GameGenre, MultiTouchControlsState, PlayMode } from '../engine/types';
 
 interface TouchControlsProps {
   visible: boolean;
   playMode: PlayMode;
   genre: GameGenre;
+  isOnline: boolean;
   state: MultiTouchControlsState;
   onChange: (next: MultiTouchControlsState) => void;
 }
@@ -14,6 +15,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
   visible,
   playMode,
   genre,
+  isOnline,
   state,
   onChange,
 }) => {
@@ -21,10 +23,10 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
 
   const setSlotKey = (
     slot: 'p1' | 'p2',
-    key: 'left' | 'right' | 'jump' | 'shoot',
+    key: 'left' | 'right' | 'jump' | 'shoot' | 'backward',
     pressed: boolean
   ) => {
-    if (state[slot][key] === pressed) return;
+    if (Boolean(state[slot][key]) === pressed) return;
     onChange({
       ...state,
       [slot]: {
@@ -36,7 +38,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
 
   const makeHandlers = (
     slot: 'p1' | 'p2',
-    key: 'left' | 'right' | 'jump' | 'shoot'
+    key: 'left' | 'right' | 'jump' | 'shoot' | 'backward'
   ) => ({
     onPointerDown: (e: React.PointerEvent) => {
       e.preventDefault();
@@ -51,21 +53,23 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
     onLostPointerCapture: () => setSlotKey(slot, key, false),
   });
 
-  const showShoot = genre === 'shooter' || playMode !== 'solo';
+  const singlePlayerPad = playMode === 'solo' || isOnline;
+  const is360 = genre === 'arena360';
+  const showShoot = genre === 'shooter' || is360 || playMode !== 'solo';
 
   return (
     <div
       aria-label="On-screen touch controls"
       className="safe-bottom mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-slate-900/80 px-3 py-2 backdrop-blur"
     >
-      {/* Player 1 D-Pad */}
+      {/* Left Cluster: Player 1 Movement / 360° Turn */}
       <div className="flex items-center gap-2">
         <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
-          {playMode === 'solo' ? 'Move' : 'P1 Blue'}
+          {singlePlayerPad ? (is360 ? 'Turn 360°' : 'Move') : 'P1 Blue'}
         </span>
         <button
           type="button"
-          aria-label="Move left"
+          aria-label={is360 ? 'Turn left 360' : 'Move left'}
           {...makeHandlers('p1', 'left')}
           className={`touch-pad-btn flex h-12 w-12 items-center justify-center rounded-xl border text-white transition ${
             state.p1.left
@@ -73,11 +77,15 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
               : 'border-slate-700 bg-slate-800/90'
           }`}
         >
-          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          {is360 ? (
+            <RotateCcw className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          )}
         </button>
         <button
           type="button"
-          aria-label="Move right"
+          aria-label={is360 ? 'Turn right 360' : 'Move right'}
           {...makeHandlers('p1', 'right')}
           className={`touch-pad-btn flex h-12 w-12 items-center justify-center rounded-xl border text-white transition ${
             state.p1.right
@@ -85,13 +93,17 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
               : 'border-slate-700 bg-slate-800/90'
           }`}
         >
-          <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          {is360 ? (
+            <RotateCw className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          )}
         </button>
-        {playMode !== 'solo' && (
+        {!singlePlayerPad && (
           <>
             <button
               type="button"
-              aria-label="Player 1 jump"
+              aria-label={is360 ? 'Player 1 forward' : 'Player 1 jump'}
               {...makeHandlers('p1', 'jump')}
               className={`touch-pad-btn flex h-12 w-12 items-center justify-center rounded-xl border text-white transition ${
                 state.p1.jump
@@ -117,15 +129,15 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
         )}
       </div>
 
-      {/* Right side: Solo Action Buttons OR Player 2 Cluster */}
-      {playMode === 'solo' ? (
+      {/* Right Cluster: Solo/Online Actions OR Local P2 */}
+      {singlePlayerPad ? (
         <div className="flex items-center gap-2">
           {showShoot && (
             <button
               type="button"
-              aria-label="Shoot"
+              aria-label="Fire blaster"
               {...makeHandlers('p1', 'shoot')}
-              className={`touch-pad-btn flex h-12 min-w-[74px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
+              className={`touch-pad-btn flex h-12 min-w-[70px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
                 state.p1.shoot
                   ? 'border-amber-200 bg-amber-400 text-slate-950 scale-95'
                   : 'border-amber-500/50 bg-amber-500/20 text-amber-200'
@@ -135,18 +147,32 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
               FIRE
             </button>
           )}
+          {is360 && (
+            <button
+              type="button"
+              aria-label="Move backward"
+              {...makeHandlers('p1', 'backward')}
+              className={`touch-pad-btn flex h-12 w-12 items-center justify-center rounded-xl border text-xs font-bold transition ${
+                state.p1.backward
+                  ? 'border-slate-300 bg-slate-400 text-slate-950 scale-95'
+                  : 'border-slate-700 bg-slate-800/90 text-slate-200'
+              }`}
+            >
+              <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
-            aria-label="Jump"
+            aria-label={is360 ? 'Move forward' : 'Jump'}
             {...makeHandlers('p1', 'jump')}
-            className={`touch-pad-btn flex h-12 min-w-[76px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
+            className={`touch-pad-btn flex h-12 min-w-[74px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
               state.p1.jump
                 ? 'border-sky-200 bg-sky-400 text-slate-950 scale-95'
                 : 'border-sky-500/50 bg-sky-500/20 text-sky-200'
             }`}
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
-            JUMP
+            {is360 ? 'FWD' : 'JUMP'}
           </button>
         </div>
       ) : (
@@ -180,7 +206,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
           </button>
           <button
             type="button"
-            aria-label="Player 2 jump"
+            aria-label={is360 ? 'Player 2 forward' : 'Player 2 jump'}
             {...makeHandlers('p2', 'jump')}
             className={`touch-pad-btn flex h-12 w-12 items-center justify-center rounded-xl border text-white transition ${
               state.p2.jump

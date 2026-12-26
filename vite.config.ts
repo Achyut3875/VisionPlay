@@ -1,18 +1,31 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { RoomManager } from './server/roomManager.js';
 import { processVisionPayload } from './server/visionHandler.js';
 
 function visionApiPlugin() {
+  const roomManager = new RoomManager();
+
   return {
-    name: 'visionplay-api-middleware',
+    name: 'visionplay-api-and-ws-middleware',
     configureServer(server) {
+      if (server.httpServer) {
+        roomManager.attachToServer(server.httpServer, '/ws');
+      }
+
+      server.middlewares.use('/api/rooms/stats', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(roomManager.getStats()));
+      });
+
       server.middlewares.use('/api/health', (_req, res) => {
         res.setHeader('Content-Type', 'application/json');
         res.end(
           JSON.stringify({
             ok: true,
             geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+            ...roomManager.getStats(),
           })
         );
       });
@@ -38,7 +51,7 @@ function visionApiPlugin() {
             res.statusCode = result.status;
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify(result.json));
-          } catch (err) {
+          } catch {
             res.statusCode = 500;
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({ error: 'Vision processing error' }));

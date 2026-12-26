@@ -70,12 +70,46 @@ export const SAMPLE_LEVELS: LevelData[] = [
     ],
   },
   {
+    id: 'sample-arena-360',
+    name: '360° Sketch Labyrinth',
+    detectedType: 'arena360',
+    recommendedMode: 'solo',
+    weaponDetected: true,
+    summary: 'Step INSIDE your hand-drawn paper maze in full 360° 3D! Collect coins, blast bots, reach the green beacon.',
+    source: 'sample-sketch',
+    spawn: { x: 0.12, y: 0.5 },
+    goal: { x: 0.88, y: 0.5 },
+    platforms: [
+      // Corridor pillars & bunker walls extruded into 3D
+      { x: 0.24, y: 0.12, w: 0.05, h: 0.34 },
+      { x: 0.24, y: 0.6, w: 0.05, h: 0.28 },
+      { x: 0.44, y: 0.28, w: 0.12, h: 0.12 },
+      { x: 0.44, y: 0.62, w: 0.12, h: 0.12 },
+      { x: 0.7, y: 0.14, w: 0.05, h: 0.28 },
+      { x: 0.7, y: 0.56, w: 0.05, h: 0.3 },
+    ],
+    hazards: [
+      { x: 0.35, y: 0.2, w: 0.05, h: 0.06 },
+      { x: 0.6, y: 0.78, w: 0.05, h: 0.06 },
+      { x: 0.82, y: 0.22, w: 0.05, h: 0.06 },
+      { x: 0.5, y: 0.5, w: 0.05, h: 0.06 },
+    ],
+    coins: [
+      { x: 0.18, y: 0.5 },
+      { x: 0.36, y: 0.5 },
+      { x: 0.5, y: 0.18 },
+      { x: 0.5, y: 0.84 },
+      { x: 0.63, y: 0.5 },
+      { x: 0.8, y: 0.5 },
+    ],
+  },
+  {
     id: 'sample-duel-1v1',
     name: '1v1 Ink Arena',
     detectedType: 'shooter',
     recommendedMode: '1v1',
     weaponDetected: true,
-    summary: 'Symmetrical duel sketch — battle 1v1 locally to 5 points!',
+    summary: 'Symmetrical duel sketch — battle 1v1 locally or online to 5 points!',
     source: 'sample-sketch',
     spawn: { x: 0.14, y: 0.72 },
     goal: { x: 0.5, y: 0.24 },
@@ -130,7 +164,6 @@ export const SAMPLE_LEVELS: LevelData[] = [
   },
 ];
 
-// Additional Solo Arcade campaign levels so beating Level 1 advances smoothly!
 export const CAMPAIGN_LEVELS: LevelData[] = [
   SAMPLE_LEVELS[0],
   {
@@ -197,10 +230,6 @@ export const CAMPAIGN_LEVELS: LevelData[] = [
   },
 ];
 
-/**
- * Generates a realistic hand-drawn notebook-paper preview image of a LevelData
- * so "Load Sample Sketch" and scanner demos look authentic and tactile.
- */
 export function renderPaperSketchPreview(level: LevelData): string {
   const canvas = document.createElement('canvas');
   canvas.width = 640;
@@ -208,11 +237,9 @@ export function renderPaperSketchPreview(level: LevelData): string {
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
-  // Warm notebook paper background
   ctx.fillStyle = '#faf6ee';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Faint graph-paper lines
   ctx.strokeStyle = 'rgba(99, 134, 189, 0.16)';
   ctx.lineWidth = 1;
   for (let x = 0; x < canvas.width; x += 24) {
@@ -231,7 +258,6 @@ export function renderPaperSketchPreview(level: LevelData): string {
   const W = canvas.width;
   const H = canvas.height;
 
-  // Black marker platforms
   ctx.fillStyle = '#1a1d24';
   ctx.strokeStyle = '#0c0e12';
   ctx.lineWidth = 3;
@@ -242,7 +268,6 @@ export function renderPaperSketchPreview(level: LevelData): string {
     ctx.stroke();
   }
 
-  // Red marker hazards
   ctx.fillStyle = '#e11d48';
   for (const h of level.hazards) {
     const x = h.x * W;
@@ -260,7 +285,6 @@ export function renderPaperSketchPreview(level: LevelData): string {
     ctx.fill();
   }
 
-  // Yellow marker coins
   ctx.fillStyle = '#facc15';
   ctx.strokeStyle = '#ca8a04';
   ctx.lineWidth = 2.5;
@@ -271,7 +295,6 @@ export function renderPaperSketchPreview(level: LevelData): string {
     ctx.stroke();
   }
 
-  // Blue circle + S for spawn
   ctx.fillStyle = '#2563eb';
   ctx.beginPath();
   ctx.arc(level.spawn.x * W, level.spawn.y * H, 13, 0, Math.PI * 2);
@@ -282,7 +305,6 @@ export function renderPaperSketchPreview(level: LevelData): string {
   ctx.textBaseline = 'middle';
   ctx.fillText('S', level.spawn.x * W, level.spawn.y * H + 1);
 
-  // Green star for goal
   const gx = level.goal.x * W;
   const gy = level.goal.y * H;
   ctx.fillStyle = '#16a34a';
@@ -298,8 +320,19 @@ export function renderPaperSketchPreview(level: LevelData): string {
   ctx.closePath();
   ctx.fill();
 
-  // Drawn blaster icon in corner if shooter sketch
-  if (level.detectedType === 'shooter' || level.weaponDetected) {
+  if (level.detectedType === 'arena360') {
+    ctx.save();
+    ctx.translate(22, 22);
+    ctx.fillStyle = '#4f46e5';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 86, 26, 6);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('360° 3D MAZE', 43, 14);
+    ctx.restore();
+  } else if (level.detectedType === 'shooter' || level.weaponDetected) {
     ctx.save();
     ctx.translate(46, 36);
     ctx.strokeStyle = '#111827';
@@ -313,7 +346,6 @@ export function renderPaperSketchPreview(level: LevelData): string {
     ctx.roundRect(6, 12, 12, 18, 3);
     ctx.fill();
     ctx.stroke();
-    // Pew lines
     ctx.strokeStyle = '#f97316';
     ctx.beginPath();
     ctx.moveTo(50, 7);

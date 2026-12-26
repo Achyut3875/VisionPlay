@@ -1,7 +1,9 @@
-export type GameGenre = 'arcade' | 'shooter';
+export type GameGenre = 'arcade' | 'shooter' | 'arena360';
 export type PlayMode = 'solo' | '1v1' | '2v2';
-export type ModePreference = 'auto' | 'arcade' | 'shooter';
+export type ModePreference = 'auto' | 'arcade' | 'shooter' | 'arena360';
 export type QuickEditTool = 'platform' | 'hazard' | 'coin' | 'spawn' | 'goal' | 'erase';
+export type PlayerSlot = 'p1' | 'p2' | 'p3' | 'p4';
+export type NetworkRole = 'offline' | 'host' | 'guest';
 
 export interface Point {
   x: number; // Normalized [0..1]
@@ -58,9 +60,71 @@ export interface VirtualControlState {
   right: boolean;
   jump: boolean;
   shoot: boolean;
+  backward?: boolean;
 }
 
 export interface MultiTouchControlsState {
   p1: VirtualControlState;
   p2: VirtualControlState;
+}
+
+export interface RemotePlayerInput {
+  move: number;
+  forward: number;
+  turn: number;
+  jumpHeld: boolean;
+  shoot: boolean;
+}
+
+export interface OnlineRosterMember {
+  clientId: string;
+  name: string;
+  slot: PlayerSlot;
+  team: 'blue' | 'red';
+  isHost: boolean;
+}
+
+export interface OnlineRoomInfo {
+  code: string;
+  slot: PlayerSlot;
+  team: 'blue' | 'red';
+  isHost: boolean;
+  playMode: '1v1' | '2v2';
+  roster: OnlineRosterMember[];
+}
+
+export interface NetworkActorSnapshot {
+  id: string;
+  label: string;
+  team: 'blue' | 'red';
+  isBot: boolean;
+  slot: PlayerSlot;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  aimAngle: number;
+  hp: number;
+  maxHp: number;
+  invulnTimer: number;
+  hitFlash: number;
+}
+
+export interface NetworkStateSnapshot {
+  actors: NetworkActorSnapshot[];
+  projectiles: {
+    x: number;
+    y: number;
+    radius: number;
+    color: string;
+  }[];
+  coinsCollected: boolean[];
+  goalX: number;
+  goalY: number;
+  score: number;
+  blueScore: number;
+  redScore: number;
+  winner: HudSnapshot['winner'];
+  winnerSubtitle: string;
 }
