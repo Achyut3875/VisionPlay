@@ -1,6 +1,6 @@
-export type GameGenre = 'arcade' | 'shooter' | 'arena360';
+export type GameGenre = 'arcade' | 'shooter';
 export type PlayMode = 'solo' | '1v1' | '2v2';
-export type ModePreference = 'auto' | 'arcade' | 'shooter' | 'arena360';
+export type ModePreference = 'auto' | 'arcade' | 'shooter';
 export type QuickEditTool = 'platform' | 'hazard' | 'coin' | 'spawn' | 'goal' | 'erase';
 export type PlayerSlot = 'p1' | 'p2' | 'p3' | 'p4';
 export type NetworkRole = 'offline' | 'host' | 'guest';
@@ -60,7 +60,6 @@ export interface VirtualControlState {
   right: boolean;
   jump: boolean;
   shoot: boolean;
-  backward?: boolean;
 }
 
 export interface MultiTouchControlsState {
@@ -70,8 +69,6 @@ export interface MultiTouchControlsState {
 
 export interface RemotePlayerInput {
   move: number;
-  forward: number;
-  turn: number;
   jumpHeld: boolean;
   shoot: boolean;
 }

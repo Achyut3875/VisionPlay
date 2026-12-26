@@ -169,8 +169,7 @@ export class RoomManager {
 
       const code = generateRoomCode(this.rooms);
       const playMode = msg.playMode === '2v2' ? '2v2' : '1v1';
-      const genre =
-        msg.genre === 'shooter' || msg.genre === 'arena360' ? msg.genre : 'arcade';
+      const genre = msg.genre === 'shooter' ? 'shooter' : 'arcade';
       const playerName = String(msg.name || 'Player 1').trim().slice(0, 18) || 'Player 1';
 
       const room = {
@@ -310,7 +309,7 @@ export class RoomManager {
       // Host changed level / sketch / genre / playMode -> sync everyone immediately
       if (ws.clientId !== room.hostId) return;
       if (msg.level) room.level = msg.level;
-      if (msg.genre === 'arcade' || msg.genre === 'shooter' || msg.genre === 'arena360') {
+      if (msg.genre === 'arcade' || msg.genre === 'shooter') {
         room.genre = msg.genre;
       }
       if (msg.playMode === '1v1' || msg.playMode === '2v2') {

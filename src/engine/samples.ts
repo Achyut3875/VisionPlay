@@ -70,40 +70,6 @@ export const SAMPLE_LEVELS: LevelData[] = [
     ],
   },
   {
-    id: 'sample-arena-360',
-    name: '360° Sketch Labyrinth',
-    detectedType: 'arena360',
-    recommendedMode: 'solo',
-    weaponDetected: true,
-    summary: 'Step INSIDE your hand-drawn paper maze in full 360° 3D! Collect coins, blast bots, reach the green beacon.',
-    source: 'sample-sketch',
-    spawn: { x: 0.12, y: 0.5 },
-    goal: { x: 0.88, y: 0.5 },
-    platforms: [
-      // Corridor pillars & bunker walls extruded into 3D
-      { x: 0.24, y: 0.12, w: 0.05, h: 0.34 },
-      { x: 0.24, y: 0.6, w: 0.05, h: 0.28 },
-      { x: 0.44, y: 0.28, w: 0.12, h: 0.12 },
-      { x: 0.44, y: 0.62, w: 0.12, h: 0.12 },
-      { x: 0.7, y: 0.14, w: 0.05, h: 0.28 },
-      { x: 0.7, y: 0.56, w: 0.05, h: 0.3 },
-    ],
-    hazards: [
-      { x: 0.35, y: 0.2, w: 0.05, h: 0.06 },
-      { x: 0.6, y: 0.78, w: 0.05, h: 0.06 },
-      { x: 0.82, y: 0.22, w: 0.05, h: 0.06 },
-      { x: 0.5, y: 0.5, w: 0.05, h: 0.06 },
-    ],
-    coins: [
-      { x: 0.18, y: 0.5 },
-      { x: 0.36, y: 0.5 },
-      { x: 0.5, y: 0.18 },
-      { x: 0.5, y: 0.84 },
-      { x: 0.63, y: 0.5 },
-      { x: 0.8, y: 0.5 },
-    ],
-  },
-  {
     id: 'sample-duel-1v1',
     name: '1v1 Ink Arena',
     detectedType: 'shooter',
@@ -320,19 +286,7 @@ export function renderPaperSketchPreview(level: LevelData): string {
   ctx.closePath();
   ctx.fill();
 
-  if (level.detectedType === 'arena360') {
-    ctx.save();
-    ctx.translate(22, 22);
-    ctx.fillStyle = '#4f46e5';
-    ctx.beginPath();
-    ctx.roundRect(0, 0, 86, 26, 6);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('360° 3D MAZE', 43, 14);
-    ctx.restore();
-  } else if (level.detectedType === 'shooter' || level.weaponDetected) {
+  if (level.detectedType === 'shooter' || level.weaponDetected) {
     ctx.save();
     ctx.translate(46, 36);
     ctx.strokeStyle = '#111827';

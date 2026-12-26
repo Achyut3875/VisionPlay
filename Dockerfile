@@ -1,23 +1,20 @@
-# Lightweight production container for VisionPlay (Frontend + /api/vision + /ws Multiplayer Server)
-FROM node:22-alpine AS builder
+# Multi-stage Java 21 Spring Boot container for VisionPlay Multiplayer & Vision API
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+# Cache Maven dependencies first
+COPY backend/pom.xml ./pom.xml
+RUN mvn -B dependency:go-offline
 
-COPY . .
-RUN npm run build
+COPY backend/src ./src
+RUN mvn -B clean package -DskipTests
 
-FROM node:22-alpine AS runner
+FROM eclipse-temurin:21-jre-alpine AS runner
 WORKDIR /app
-ENV NODE_ENV=production
 ENV PORT=3000
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
-
-COPY --from=builder /app/dist ./dist
-COPY server ./server
+COPY --from=builder /app/target/*.jar ./app.jar
 
 EXPOSE 3000
-CMD ["node", "server/index.js"]
+# Tuned memory flags for Render 512MB container + fast startup
+ENTRYPOINT ["java", "-XX:+UseSerialGC", "-Xms96m", "-Xmx320m", "-jar", "app.jar"]

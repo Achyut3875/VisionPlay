@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
-  Compass,
   Crosshair,
   Gamepad2,
   Globe,
@@ -35,8 +34,8 @@ import type {
 import { getDefaultWsUrl, OnlineRoomClient } from './net/roomClient';
 
 const INITIAL_TOUCH: MultiTouchControlsState = {
-  p1: { left: false, right: false, jump: false, shoot: false, backward: false },
-  p2: { left: false, right: false, jump: false, shoot: false, backward: false },
+  p1: { left: false, right: false, jump: false, shoot: false },
+  p2: { left: false, right: false, jump: false, shoot: false },
 };
 
 const INITIAL_HUD: HudSnapshot = {
@@ -104,15 +103,11 @@ export default function App() {
   const [showTouchPad, setShowTouchPad] = useState<boolean>(() => detectTouchDevice());
   const [touchState, setTouchState] = useState<MultiTouchControlsState>(INITIAL_TOUCH);
   const [toast, setToast] = useState<string | null>(
-    'Play 2D Arcade, Shooter, or 360° 3D — or scan any paper sketch!'
+    'Ready! Play now, scan any paper sketch, or start an Online Room.'
   );
 
   const effectiveGenre: GameGenre = useMemo(() => {
-    if (
-      modePreference === 'arcade' ||
-      modePreference === 'shooter' ||
-      modePreference === 'arena360'
-    ) {
+    if (modePreference === 'arcade' || modePreference === 'shooter') {
       return modePreference;
     }
     return activeLevel.detectedType;
@@ -136,7 +131,7 @@ export default function App() {
     showToast(`Level ${nextIdx + 1}: ${nextLevel.name}`);
   }, [campaignIdx, showToast]);
 
-  // Boot 60fps Canvas Engine once
+  // Boot 60fps Canvas 2D engine once
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -341,16 +336,7 @@ export default function App() {
 
   const controlHint = useMemo(() => {
     if (quickEdit) {
-      return 'Quick Edit (Top-Down Map): Drag to draw walls/platforms/hazards · Click for coins/spawn/goal · Right-click to delete';
-    }
-    if (effectiveGenre === 'arena360') {
-      if (onlineRoom) {
-        return `360° 3D Online (${onlineRoom.code}): W/S move · A/D or Drag canvas to look 360° · Space/Click shoot · First to 5 wins!`;
-      }
-      if (playMode !== 'solo') {
-        return '360° Split-Screen: P1 (Left) W/S move, A/D turn 360°, F/Space fire  |  P2 (Right) Up/Down move, Left/Right turn, Enter fire';
-      }
-      return '360° 3D Mode: W/S or Up/Down move · A/D, Q/E, or Drag canvas to turn 360° · Space/Click fire blaster · Reach Green Beacon!';
+      return 'Quick Edit: Drag on canvas to draw platforms/hazards · Click for coins/spawn/goal · Right-click to delete';
     }
     if (onlineRoom) {
       return `Online Room ${onlineRoom.code} (${onlineRoom.slot.toUpperCase()} ${onlineRoom.team.toUpperCase()}): WASD / Arrows move & jump · Space/F shoot · First to 5 wins!`;
@@ -385,23 +371,17 @@ export default function App() {
               </span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                  effectiveGenre === 'arena360'
-                    ? 'bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-500/40'
-                    : effectiveGenre === 'shooter'
-                      ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/40'
-                      : 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
+                  effectiveGenre === 'shooter'
+                    ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/40'
+                    : 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
                 }`}
               >
-                {effectiveGenre === 'arena360'
-                  ? '360° 3D'
-                  : effectiveGenre === 'shooter'
-                    ? 'Shooter'
-                    : 'Platformer'}
+                {effectiveGenre === 'shooter' ? 'Shooter' : 'Platformer'}
               </span>
             </div>
           </div>
 
-          {/* Mode Selector: Solo Arcade | 1v1 Local | 2v2 Local */}
+          {/* Mode Selector: Solo | 1v1 | 2v2 */}
           <div
             role="group"
             aria-label="Game play mode"
@@ -409,9 +389,9 @@ export default function App() {
           >
             {(
               [
-                { id: 'solo', label: 'Solo' },
-                { id: '1v1', label: '1v1' },
-                { id: '2v2', label: '2v2' },
+                { id: 'solo', label: 'Solo Arcade' },
+                { id: '1v1', label: '1v1 Local' },
+                { id: '2v2', label: '2v2 Local' },
               ] as { id: PlayMode; label: string }[]
             ).map((m) => (
               <button
@@ -437,7 +417,7 @@ export default function App() {
             ))}
           </div>
 
-          {/* Genre Switcher: Auto / 2D Arcade / 2D Shooter / 360° 3D */}
+          {/* Genre Switcher: Auto / Arcade / Shooter */}
           <div
             role="group"
             aria-label="Game genre"
@@ -446,9 +426,8 @@ export default function App() {
             {(
               [
                 { id: 'auto', label: 'Auto' },
-                { id: 'arcade', label: '2D' },
+                { id: 'arcade', label: 'Arcade' },
                 { id: 'shooter', label: 'Shooter' },
-                { id: 'arena360', label: '360° 3D' },
               ] as { id: ModePreference; label: string }[]
             ).map((g) => (
               <button
@@ -458,16 +437,13 @@ export default function App() {
                 onClick={() => setModePreference(g.id)}
                 className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-semibold transition disabled:opacity-45 ${
                   modePreference === g.id
-                    ? g.id === 'arena360'
-                      ? 'bg-indigo-500 text-white'
-                      : g.id === 'shooter'
-                        ? 'bg-rose-500 text-white'
-                        : 'bg-slate-700 text-white'
+                    ? g.id === 'shooter'
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-slate-700 text-white'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {g.id === 'shooter' && <Crosshair className="h-3 w-3" aria-hidden="true" />}
-                {g.id === 'arena360' && <Compass className="h-3 w-3" aria-hidden="true" />}
                 {g.label}
               </button>
             ))}
@@ -504,11 +480,11 @@ export default function App() {
               type="button"
               disabled={isGuest}
               onClick={handleLoadSampleSketch}
-              title="Cycle built-in sample sketches (Platformer, Shooter, 360° Maze, 1v1, 2v2)"
+              title="Cycle built-in sample sketches (Platformer, Blaster Shooter, 1v1, 2v2)"
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 hover:text-white disabled:opacity-45"
             >
               <Layers className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-              Sample
+              Load Sample
             </button>
 
             <button
@@ -517,7 +493,7 @@ export default function App() {
               onClick={() => setQuickEdit((q) => !q)}
               aria-pressed={quickEdit}
               aria-label="Toggle Quick Edit mode"
-              title="Quick Edit (drag to add/delete platforms & walls)"
+              title="Quick Edit (drag to add/delete platforms)"
               className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-semibold transition disabled:opacity-45 ${
                 quickEdit
                   ? 'border-sky-400 bg-sky-500/20 text-sky-200'
@@ -525,7 +501,7 @@ export default function App() {
               }`}
             >
               <PencilRuler className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Edit</span>
+              <span className="hidden sm:inline">Quick Edit</span>
             </button>
 
             <button
@@ -582,13 +558,14 @@ export default function App() {
                 <span className="text-slate-300">
                   Score: <strong className="text-sky-300">{hud.score}</strong>
                 </span>
-                <span className="text-slate-300">
-                  Coins:{' '}
-                  <strong className="text-yellow-300">
-                    {hud.coinsCollected}/{hud.coinsTotal}
-                  </strong>
-                </span>
-                {(effectiveGenre === 'shooter' || effectiveGenre === 'arena360') && (
+                {effectiveGenre === 'arcade' ? (
+                  <span className="text-slate-300">
+                    Coins:{' '}
+                    <strong className="text-yellow-300">
+                      {hud.coinsCollected}/{hud.coinsTotal}
+                    </strong>
+                  </span>
+                ) : (
                   <>
                     <span className="text-slate-300">
                       Wave: <strong className="text-rose-300">{hud.wave}</strong>
@@ -655,14 +632,12 @@ export default function App() {
           <canvas
             ref={canvasRef}
             className={`game-surface block aspect-video w-full ${
-              quickEdit || effectiveGenre === 'shooter' || effectiveGenre === 'arena360'
-                ? 'cursor-crosshair'
-                : ''
+              quickEdit || effectiveGenre === 'shooter' ? 'cursor-crosshair' : ''
             }`}
           />
 
-          {/* Tiny sketch thumbnail badge if current level came from a scanned image (2D modes) */}
-          {activeLevel.previewDataUrl && !quickEdit && effectiveGenre !== 'arena360' && (
+          {/* Tiny sketch thumbnail badge if current level came from a scanned image */}
+          {activeLevel.previewDataUrl && !quickEdit && (
             <div className="pointer-events-none absolute right-2.5 top-2.5 hidden overflow-hidden rounded-lg border border-slate-600/80 bg-slate-950/80 p-1 shadow-lg sm:block">
               <img
                 src={activeLevel.previewDataUrl}

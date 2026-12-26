@@ -177,17 +177,8 @@ export async function analyzeImageLocally(
     );
   }
 
-  const verticalWalls = platforms.filter((p) => p.h > p.w * 1.35).length;
-  let detectedType: GameGenre = blasterCue
-    ? 'shooter'
-    : verticalWalls >= 2
-      ? 'arena360'
-      : 'arcade';
-  if (
-    modePreference === 'arcade' ||
-    modePreference === 'shooter' ||
-    modePreference === 'arena360'
-  ) {
+  let detectedType: GameGenre = blasterCue ? 'shooter' : 'arcade';
+  if (modePreference === 'arcade' || modePreference === 'shooter') {
     detectedType = modePreference;
   }
 
@@ -209,11 +200,9 @@ export async function analyzeImageLocally(
     recommendedMode,
     weaponDetected: blasterCue || detectedType === 'shooter',
     summary:
-      detectedType === 'arena360'
-        ? `Detected ${platforms.length} walls — stepping into 360° 3D World!`
-        : detectedType === 'shooter'
-          ? `Detected ${platforms.length} platforms & blaster cue — launching 2D Shooter!`
-          : `Detected ${platforms.length} platforms, ${hazards.length} hazards, and ${coins.length} coins!`,
+      detectedType === 'shooter'
+        ? `Detected ${platforms.length} platforms & blaster cue — launching 2D Shooter!`
+        : `Detected ${platforms.length} platforms, ${hazards.length} hazards, and ${coins.length} coins!`,
   };
 }
 
@@ -247,20 +236,11 @@ export async function analyzeSketchWithApi(
 
   const payload = await res.json();
   const detectedType: GameGenre =
-    payload.detectedType === 'arena360' || payload.gameType === 'arena360'
-      ? 'arena360'
-      : payload.detectedType === 'shooter' || payload.gameType === 'shooter'
-        ? 'shooter'
-        : 'arcade';
+    payload.detectedType === 'shooter' || payload.gameType === 'shooter' ? 'shooter' : 'arcade';
 
   return {
     id: `sketch-${Date.now()}`,
-    name:
-      detectedType === 'arena360'
-        ? 'Scanned 360° Arena'
-        : detectedType === 'shooter'
-          ? 'Scanned Blaster Arena'
-          : 'Scanned Sketch Level',
+    name: detectedType === 'shooter' ? 'Scanned Blaster Arena' : 'Scanned Sketch Level',
     spawn: payload.spawn,
     goal: payload.goal,
     platforms: payload.platforms,

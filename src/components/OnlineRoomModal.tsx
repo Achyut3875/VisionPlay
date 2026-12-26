@@ -129,7 +129,7 @@ export const OnlineRoomModal: React.FC<OnlineRoomModalProps> = ({
                 Online Multiplayer Room
               </h1>
               <p className="text-xs text-slate-400">
-                Play 2D Arcade, Shooter, or 360° 3D across separate devices.
+                Play 2D Arcade or Shooter 1v1 &amp; 2v2 across separate devices.
               </p>
             </div>
           </div>
